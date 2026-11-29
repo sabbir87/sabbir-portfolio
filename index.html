@@ -63,6 +63,78 @@
       line-height: 1.65;
       overflow-x: hidden;
       transition: background-color var(--ease), color var(--ease);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input, textarea, select {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* Print / Screenshot Deterrent */
+    @media print {
+      body * {
+        display: none !important;
+      }
+      body::after {
+        content: "Protected Content — Permission required from Sabbir Ahommed (sabbirahommed91@gmail.com)";
+        display: block;
+        padding: 40px;
+        font-size: 20px;
+        text-align: center;
+      }
+    }
+
+    /* Privacy Blur Shield when window loses focus or capture key pressed */
+    .privacy-shield {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 15, 33, 0.96);
+      backdrop-filter: blur(22px);
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .privacy-shield.active {
+      display: flex;
+    }
+
+    .shield-card {
+      max-width: 480px;
+      background: var(--surface);
+      border: 1px solid var(--accent-secondary);
+      border-radius: 16px;
+      padding: 26px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .shield-card i.lock-ico {
+      font-size: 2.2rem;
+      color: var(--scout-warm);
+      margin-bottom: 12px;
+    }
+
+    .shield-card h3 {
+      margin-bottom: 8px;
+      font-size: 1.25rem;
+    }
+
+    .shield-card p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+    }
+
+    .shield-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
     }
 
     h1, h2, h3, h4, .brand {
@@ -94,7 +166,6 @@
       border-top: none;
     }
 
-    /* Scroll Progress Bar */
     .scroll-progress {
       position: fixed;
       top: 0;
@@ -106,7 +177,6 @@
       transition: width 0.1s linear;
     }
 
-    /* Smooth Scroll & Stagger Animations */
     .anim-item {
       opacity: 0;
       transform: translateY(24px);
@@ -248,6 +318,27 @@
       border-color: var(--accent-secondary);
       color: var(--accent-secondary);
       transform: translateY(-1px);
+    }
+
+    .security-status-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(234, 179, 8, 0.4);
+      background: rgba(234, 179, 8, 0.12);
+      color: var(--scout-warm);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--ease);
+    }
+
+    .security-status-btn.unlocked {
+      border-color: rgba(122, 169, 92, 0.45);
+      background: rgba(122, 169, 92, 0.14);
+      color: var(--scout-accent);
     }
 
     .lang-select {
@@ -535,6 +626,7 @@
       margin: 0 auto;
       box-shadow: 0 18px 36px -14px rgba(0, 0, 0, 0.45);
       animation: floatSlow 5.8s ease-in-out infinite;
+      position: relative;
     }
 
     .profile-card img {
@@ -543,6 +635,7 @@
       object-fit: cover;
       border-radius: 12px;
       display: block;
+      pointer-events: none;
     }
 
     .profile-meta {
@@ -990,6 +1083,7 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      pointer-events: none;
     }
 
     .cert-meta {
@@ -1034,6 +1128,7 @@
       height: 145px;
       object-fit: cover;
       display: block;
+      pointer-events: none;
     }
 
     .gallery-empty {
@@ -1102,6 +1197,7 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      pointer-events: none;
     }
 
     .sport-body {
@@ -1179,6 +1275,7 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      pointer-events: none;
       transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -1709,9 +1806,28 @@
 </head>
 <body>
 
+  <!-- PRIVACY & ANTI-SCREENSHOT SHIELD -->
+  <div class="privacy-shield" id="privacy-shield">
+    <div class="shield-card">
+      <i class="fas fa-shield-halved lock-ico"></i>
+      <h3>Protected Content — Capture Blocked</h3>
+      <p>
+        Screen capture, printing, or unauthorized copying is restricted by <strong>Sabbir Ahommed</strong>. To request permission for screenshot or download, notify the owner first.
+      </p>
+      <div class="shield-actions">
+        <button type="button" class="btn btn-air btn-sm" id="shield-request-btn">
+          <i class="fas fa-paper-plane"></i> Request Permission via Mail
+        </button>
+        <button type="button" class="btn btn-line btn-sm" id="shield-resume-btn">
+          <i class="fas fa-eye"></i> Resume Viewing
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div class="scroll-progress" id="scroll-progress"></div>
 
-  <!-- TOP BAR: LIVE TIME, DATE, CALENDAR & LANGUAGE SWITCHER -->
+  <!-- TOP BAR: LIVE TIME, DATE, CALENDAR, SECURITY & LANGUAGE SWITCHER -->
   <div class="top-header-wrap">
     <div class="utility-bar">
       <div class="container utility-wrap">
@@ -1721,6 +1837,10 @@
         </div>
 
         <div class="utility-right-group">
+          <button type="button" class="security-status-btn" id="open-permission-btn" title="Request or Unlock Screenshot/Download Permission">
+            <i class="fas fa-shield-halved"></i> <span id="sec-badge-label">Protected (Request Access)</span>
+          </button>
+
           <button type="button" class="cal-trigger-btn" id="open-calendar-btn">
             <i class="fas fa-calendar-days"></i> Calendar
           </button>
@@ -1804,8 +1924,8 @@
       </div>
 
       <div class="hero-portrait">
-        <div class="profile-card">
-          <img src="sabbir.jpeg" alt="Sabbir Ahommed" />
+        <div class="profile-card" oncontextmenu="return false;">
+          <img src="sabbir.jpeg" alt="Sabbir Ahommed" draggable="false" />
           <div class="profile-meta">
             <span><i class="fas fa-location-dot" style="color: var(--accent-secondary);"></i> Daffodil Smart City, Savar</span>
             <span class="blood-badge">Blood: B+</span>
@@ -1820,12 +1940,12 @@
       <div class="sec-head anim-item">
         <div class="sec-eyebrow"><i class="fas fa-id-card"></i> Personal & Academic</div>
         <h2 class="sec-title">Profile, Identity & Education Records</h2>
-        <p class="sec-sub">Date of birth, personal information, NID card (view & download), Passport (view only), and academic records.</p>
+        <p class="sec-sub">Date of birth, personal information, NID card (permission-gated download), Passport (view only), and academic records.</p>
       </div>
 
       <div class="info-grid" id="personal-info-grid"></div>
 
-      <!-- NID CARD (VIEW + DOWNLOAD) & PASSPORT (VIEW ONLY) -->
+      <!-- NID CARD & PASSPORT -->
       <div class="id-docs-grid" id="identity-docs-grid"></div>
 
       <div class="edu-grid" id="education-grid"></div>
@@ -1912,7 +2032,7 @@
     </div>
   </section>
 
-  <!-- TOUR & TRAVELS SECTION (NATIONAL & INTERNATIONAL) -->
+  <!-- TOUR & TRAVELS SECTION -->
   <section id="tours">
     <div class="container">
       <div class="sec-head anim-item">
@@ -1974,7 +2094,7 @@
       <div class="sec-head anim-item">
         <div class="sec-eyebrow"><i class="fas fa-file-lines"></i> Resume & Introduction</div>
         <h2 class="sec-title">Video Resume & CV</h2>
-        <p class="sec-sub">Watch the video resume (view-only) or view/download the CV.</p>
+        <p class="sec-sub">Watch the video resume (view-only) or request permission to download the CV.</p>
       </div>
 
       <div class="media-cv-grid">
@@ -2009,15 +2129,14 @@
             <li><i class="fas fa-check"></i> Hybrid Phishing Detection (AI), Web & OpenGL Projects</li>
           </ul>
           <div class="btn-pair">
-            <a
-              href="https://sabbir87.github.io/sabbir-portfolio/CV_Sabbir_Ahommed.pdf"
-              id="cv-download-link"
-              download="CV_Sabbir_Ahommed.pdf"
+            <button
+              type="button"
+              id="cv-download-btn"
               class="btn btn-air"
               style="flex: 1; justify-content: center;"
             >
-              <i class="fas fa-download"></i> Download CV
-            </a>
+              <i class="fas fa-lock"></i> Download CV (Requires Permission)
+            </button>
             <button type="button" id="cv-preview-btn" class="btn btn-line">
               <i class="fas fa-eye"></i> View CV
             </button>
@@ -2084,6 +2203,24 @@
   </div>
 
   <script>
+    /* =====================================================================
+       SECURITY & PERMISSION CONFIGURATION
+       1. Owner Email: sabbirahommed91@gmail.com
+       2. Change OWNER_UNLOCK_CODE below to your private secret code.
+          When a visitor requests screenshot/download permission, you receive
+          an email notification and reply with this code to allow them.
+       3. Optional: Add your Formspree endpoint (e.g. "https://formspree.io/f/xxxxxxx")
+          inside FORMSPREE_ENDPOINT to receive silent background email alerts
+          whenever someone visits or requests permission.
+    ===================================================================== */
+    const SECURITY_CONFIG = {
+      ownerEmail: "sabbirahommed91@gmail.com",
+      ownerUnlockCode: "SABBIR2026ALLOW",
+      formspreeEndpoint: "" // Optional: paste Formspree URL for silent background email alerts
+    };
+
+    let isPermissionGranted = sessionStorage.getItem("sabbir_access_granted") === "true";
+
     const PORTFOLIO = {
       roles: [
         "Rover Scout Leadership",
@@ -2095,7 +2232,7 @@
       socials: [
         { name: "Facebook", icon: "fab fa-facebook-f", url: "https://www.facebook.com/share/1EscBzsZSE/" },
         { name: "Instagram", icon: "fab fa-instagram", url: "https://www.instagram.com/sabbir_r8798.official_?dmpr=eW1qaWJ5bjBzaG9v" },
-        { name: "LinkedIn", icon: "fab fa-linkedin-in", url: "https://www.instagram.com/sabbir_r8798.official_?dmpr=eW1qaWJ5bjBzaG9v" },
+        { name: "LinkedIn", icon: "fab fa-linkedin-in", url: "https://www.linkedin.com/" },
         { name: "Telegram", icon: "fab fa-telegram-plane", url: "http://t.me/sabbir_r8969" },
         { name: "WhatsApp", icon: "fab fa-whatsapp", url: "https://wa.me/8801721994526" },
         { name: "Gmail", icon: "fas fa-envelope", url: "mailto:sabbirahommed91@gmail.com" }
@@ -2113,14 +2250,13 @@
         { icon: "fas fa-graduation-cap", label: "University & ID", value: "Daffodil International University (0242310005101349)" }
       ],
 
-      /* NID Card: View + Download | Passport: View Only (No Download) */
       identityDocs: [
         {
           id: "nid-doc",
           title: "NID Card (No: 6463415403)",
-          badge: "View & Download",
+          badge: "Permission Required",
           isPassport: false,
-          description: "National Identity Card PDF document (NID: 6463415403). Available to preview in-browser and download.",
+          description: "National Identity Card PDF document (NID: 6463415403). Download requires owner approval.",
           fileUrl: "https://sabbir87.github.io/sabbir-portfolio/NID_Card_Sabbir_Ahommed.pdf",
           fileName: "NID_Card_Sabbir_Ahommed.pdf"
         },
@@ -2267,7 +2403,6 @@
         { src: "", caption: "DIU Central Club Football" }
       ],
 
-      /* Tour & Travels: National & International */
       tourPlaces: [
         {
           region: "national",
@@ -2392,7 +2527,6 @@ void displayScene(void) {
         }
       ],
 
-      /* Contact Items Sequence Preserved */
       contactItems: [
         {
           icon: "fas fa-envelope",
@@ -2445,6 +2579,202 @@ void displayScene(void) {
         }
       ]
     };
+
+    /* =====================================================================
+       ANTI-SCREENSHOT, VIEW NOTIFICATION & PERMISSION GATE SYSTEM
+    ===================================================================== */
+    const privacyShieldEl = document.getElementById("privacy-shield");
+    const secBtnEl = document.getElementById("open-permission-btn");
+    const secBadgeLabel = document.getElementById("sec-badge-label");
+
+    function updateSecurityUI() {
+      if (isPermissionGranted) {
+        secBtnEl.classList.add("unlocked");
+        secBadgeLabel.textContent = "Permission Unlocked";
+      } else {
+        secBtnEl.classList.remove("unlocked");
+        secBadgeLabel.textContent = "Protected (Request Access)";
+      }
+    }
+    updateSecurityUI();
+
+    function getVisitorDetails() {
+      return {
+        time: new Date().toLocaleString("en-US", { timeZone: "Asia/Dhaka" }),
+        platform: navigator.platform || "Unknown OS",
+        userAgent: navigator.userAgent,
+        screen: `${window.screen.width}x${window.screen.height}`,
+        pageUrl: window.location.href
+      };
+    }
+
+    // Silent background alert if Formspree endpoint is configured
+    function sendSilentAlert(eventType, extraInfo = "") {
+      if (!SECURITY_CONFIG.formspreeEndpoint) return;
+      const info = getVisitorDetails();
+      fetch(SECURITY_CONFIG.formspreeEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({
+          _subject: `[Portfolio Alert] ${eventType}`,
+          event: eventType,
+          details: extraInfo,
+          ...info
+        })
+      }).catch(() => {});
+    }
+
+    // Notify on page visit (once per session)
+    if (!sessionStorage.getItem("sabbir_visit_logged")) {
+      sessionStorage.setItem("sabbir_visit_logged", "true");
+      sendSilentAlert("New Portfolio Page View", "A visitor opened Sabbir Ahommed's portfolio.");
+    }
+
+    function triggerCaptureShield(reasonText) {
+      if (isPermissionGranted) return;
+      privacyShieldEl.classList.add("active");
+      sendSilentAlert("Screenshot / Capture Attempt Blocked", reasonText);
+    }
+
+    // Block Right Click across the entire page
+    document.addEventListener("contextmenu", (e) => {
+      if (!isPermissionGranted) {
+        e.preventDefault();
+        showToast("Protected page: Permission required from Sabbir Ahommed.");
+      }
+    });
+
+    // Block PrintScreen, DevTools, Save, Print, Copy shortcuts
+    document.addEventListener("keydown", (e) => {
+      if (isPermissionGranted) return;
+      const key = e.key.toLowerCase();
+      if (
+        e.key === "PrintScreen" ||
+        (e.ctrlKey && ["s", "p", "u", "c"].includes(key)) ||
+        (e.ctrlKey && e.shiftKey && ["i", "j", "c", "s"].includes(key)) ||
+        (e.metaKey && e.shiftKey && ["3", "4", "5"].includes(key)) ||
+        e.key === "F12"
+      ) {
+        e.preventDefault();
+        try { navigator.clipboard.writeText(""); } catch (_) {}
+        triggerCaptureShield(`Blocked shortcut: ${e.key}`);
+      }
+    });
+
+    // Clear clipboard & show shield on PrintScreen keyup
+    document.addEventListener("keyup", (e) => {
+      if (!isPermissionGranted && e.key === "PrintScreen") {
+        try { navigator.clipboard.writeText(""); } catch (_) {}
+        triggerCaptureShield("PrintScreen key detected");
+      }
+    });
+
+    // Blur screen immediately when tab loses focus / snipping tool opens
+    window.addEventListener("blur", () => {
+      if (!isPermissionGranted) {
+        privacyShieldEl.classList.add("active");
+      }
+    });
+
+    document.getElementById("shield-resume-btn").addEventListener("click", () => {
+      privacyShieldEl.classList.remove("active");
+    });
+
+    document.getElementById("shield-request-btn").addEventListener("click", () => {
+      privacyShieldEl.classList.remove("active");
+      openPermissionModal("Screenshot / Screen Capture Access");
+    });
+
+    secBtnEl.addEventListener("click", () => {
+      openPermissionModal("Screenshot & Document Download Access");
+    });
+
+    function openPermissionModal(requestedItem = "Screenshot & Download Permission") {
+      const info = getVisitorDetails();
+      openModal(`
+        <div class="modal-body">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <i class="fas fa-shield-halved" style="color:var(--scout-warm);font-size:1.4rem;"></i>
+            <div>
+              <h3>Owner Permission & Visitor Verification</h3>
+              <small style="color:var(--muted);">Item: ${escapeHtml(requestedItem)}</small>
+            </div>
+          </div>
+
+          <p class="panel-note" style="margin-bottom:14px;">
+            Screenshots and file downloads are restricted without permission from <strong>Sabbir Ahommed</strong>. Submit a request to notify <strong>${SECURITY_CONFIG.ownerEmail}</strong>, or enter the owner's approval code if already granted.
+          </p>
+
+          <form id="perm-request-form" style="margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--border);">
+            <div class="form-field">
+              <label for="req-visitor-name">Your Name</label>
+              <input type="text" id="req-visitor-name" class="form-input" placeholder="Enter your full name" required />
+            </div>
+            <div class="form-field">
+              <label for="req-visitor-email">Your Email</label>
+              <input type="email" id="req-visitor-email" class="form-input" placeholder="Enter your email address" required />
+            </div>
+            <div class="form-field">
+              <label for="req-visitor-reason">Reason for Screenshot / Download</label>
+              <input type="text" id="req-visitor-reason" class="form-input" value="Requesting permission for ${escapeHtml(requestedItem)}" required />
+            </div>
+            <button type="submit" class="btn btn-air" style="width:100%;justify-content:center;">
+              <i class="fas fa-envelope"></i> Send Permission Request to Sabbir's Mail
+            </button>
+          </form>
+
+          <div>
+            <label for="unlock-code-input" style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:6px;">
+              Already have approval code from Sabbir?
+            </label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input type="password" id="unlock-code-input" class="form-input" style="flex:1;" placeholder="Enter approval code" />
+              <button type="button" class="btn btn-scout" id="verify-unlock-btn">
+                <i class="fas fa-unlock"></i> Allow Access
+              </button>
+            </div>
+          </div>
+        </div>
+      `);
+
+      document.getElementById("perm-request-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const vName = document.getElementById("req-visitor-name").value.trim();
+        const vEmail = document.getElementById("req-visitor-email").value.trim();
+        const vReason = document.getElementById("req-visitor-reason").value.trim();
+
+        sendSilentAlert("Permission Request Submitted", `Visitor: ${vName} (${vEmail}) | Reason: ${vReason}`);
+
+        const subject = encodeURIComponent(`Permission Request (${requestedItem}) — ${vName}`);
+        const body = encodeURIComponent(
+          `Hello Sabbir Ahommed,\n\n` +
+          `A visitor is requesting permission on your portfolio:\n` +
+          `- Visitor Name: ${vName}\n` +
+          `- Visitor Email: ${vEmail}\n` +
+          `- Requested Access: ${requestedItem}\n` +
+          `- Reason: ${vReason}\n` +
+          `- Time (BD): ${info.time}\n` +
+          `- Device/OS: ${info.platform} (${info.screen})\n\n` +
+          `To allow access, reply with your approval code.`
+        );
+        window.location.href = `mailto:${SECURITY_CONFIG.ownerEmail}?subject=${subject}&body=${body}`;
+        showToast("Opening mail to notify Sabbir Ahommed...");
+      });
+
+      document.getElementById("verify-unlock-btn").addEventListener("click", () => {
+        const entered = document.getElementById("unlock-code-input").value.trim();
+        if (entered === SECURITY_CONFIG.ownerUnlockCode) {
+          isPermissionGranted = true;
+          sessionStorage.setItem("sabbir_access_granted", "true");
+          updateSecurityUI();
+          renderIdentityDocs();
+          closeModal();
+          showToast("Access granted! You can now download or capture.");
+        } else {
+          showToast("Invalid approval code. Please request permission first.");
+        }
+      });
+    }
 
     /* Scroll Progress & Reveal Observer */
     const scrollProgressEl = document.getElementById("scroll-progress");
@@ -2523,7 +2853,7 @@ void displayScene(void) {
       `);
     });
 
-    /* Language Switcher (Default English + International Languages) */
+    /* Language Switcher */
     function googleTranslateElementInit() {
       new google.translate.TranslateElement({
         pageLanguage: "en",
@@ -2568,12 +2898,12 @@ void displayScene(void) {
       </div>
     `).join("");
 
-    /* Render Social Media Icons */
+    /* Render Social Media Icons (Facebook, Instagram, LinkedIn, Telegram, WhatsApp, Gmail) */
     function buildSocialButtons() {
       return PORTFOLIO.socials.map((s) => `
         <a
           href="${s.url}"
-          ${s.url.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}
+          ${s.url.startsWith("http") ? 'target="_blank" rel="noopener noreferrer"' : ""}
           class="social-icon-btn"
           title="${s.name}"
           aria-label="${s.name}"
@@ -2597,7 +2927,7 @@ void displayScene(void) {
       toastMsgEl.textContent = text;
       toastEl.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2400);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
     }
 
     function openModal(html) {
@@ -2628,26 +2958,28 @@ void displayScene(void) {
         .replace(/"/g, "&quot;");
     }
 
-    window.previewPhotoModal = function(src, caption, viewOnly = false) {
+    window.previewPhotoModal = function(src, caption, viewOnly = true) {
       if (!src) {
         showToast("Add an image first to preview.");
         return;
       }
+      const lockImg = viewOnly || !isPermissionGranted;
       openModal(`
-        <div class="modal-img-wrap" ${viewOnly ? 'oncontextmenu="return false;"' : ""}>
-          <img src="${src}" alt="${escapeHtml(caption)}" class="modal-img ${viewOnly ? "protected-img" : ""}" draggable="false" />
-          ${viewOnly ? '<div class="protected-layer" oncontextmenu="return false;" ondragstart="return false;"></div>' : ""}
+        <div class="modal-img-wrap" ${lockImg ? 'oncontextmenu="return false;"' : ""}>
+          <img src="${src}" alt="${escapeHtml(caption)}" class="modal-img ${lockImg ? "protected-img" : ""}" draggable="false" />
+          ${lockImg ? '<div class="protected-layer" oncontextmenu="return false;" ondragstart="return false;"></div>' : ""}
         </div>
         <div class="modal-body modal-caption">
           <span>${escapeHtml(caption)}</span>
-          ${viewOnly ? '<span><i class="fas fa-lock"></i> View only</span>' : ""}
+          ${lockImg ? '<span><i class="fas fa-lock"></i> Protected View</span>' : '<span><i class="fas fa-unlock"></i> Permitted</span>'}
         </div>
       `);
     };
 
-    /* Identity Docs: NID Card (View + Download) & Passport (View Only) */
+    /* Identity Docs: Permission-Gated Download */
     function renderIdentityDocs() {
       document.getElementById("identity-docs-grid").innerHTML = PORTFOLIO.identityDocs.map((doc, idx) => {
+        const canDownload = !doc.isPassport && isPermissionGranted;
         return `
           <article class="id-doc-card anim-item ${doc.isPassport ? "passport-card" : ""}">
             <div class="id-doc-head">
@@ -2655,7 +2987,7 @@ void displayScene(void) {
                 <i class="fas ${doc.isPassport ? "fa-passport" : "fa-id-card"}" style="color:${doc.isPassport ? "var(--scout-warm)" : "var(--accent-secondary)"};"></i>
                 ${escapeHtml(doc.title)}
               </h3>
-              <span class="blood-badge">${escapeHtml(doc.badge)}</span>
+              <span class="blood-badge">${canDownload ? "Unlocked" : escapeHtml(doc.badge)}</span>
             </div>
             <p>${escapeHtml(doc.description)}</p>
             <div class="id-doc-actions">
@@ -2665,15 +2997,18 @@ void displayScene(void) {
 
               ${doc.isPassport ? `
                 <span class="panel-note" style="align-self:center;"><i class="fas fa-lock"></i> Download disabled</span>
-              ` : `
+              ` : canDownload ? `
                 <a
                   href="${doc.fileUrl || "#"}"
                   download="${escapeHtml(doc.fileName)}"
                   class="btn btn-air btn-sm"
-                  ${!doc.fileUrl ? 'onclick="event.preventDefault(); showToast(\'Attach NID PDF file or link first.\');"' : ""}
                 >
                   <i class="fas fa-download"></i> Download NID PDF
                 </a>
+              ` : `
+                <button type="button" class="btn btn-air btn-sm" onclick="openPermissionModal('NID Card Download')">
+                  <i class="fas fa-lock"></i> Request Download
+                </button>
               `}
 
               <label class="btn btn-line btn-sm" style="cursor:pointer;">
@@ -2703,20 +3038,21 @@ void displayScene(void) {
         return;
       }
 
+      const restrictDoc = doc.isPassport || !isPermissionGranted;
       const isImage = /\.(png|jpe?g|webp|gif)(\?|$)/i.test(doc.fileUrl) || doc.fileUrl.startsWith("blob:");
-      const frameSrc = doc.isPassport ? `${doc.fileUrl}#toolbar=0&navpanes=0` : doc.fileUrl;
+      const frameSrc = restrictDoc ? `${doc.fileUrl}#toolbar=0&navpanes=0` : doc.fileUrl;
 
       openModal(`
-        <div ${doc.isPassport ? 'oncontextmenu="return false;"' : ""}>
+        <div ${restrictDoc ? 'oncontextmenu="return false;"' : ""}>
           ${isImage
-            ? `<div class="modal-img-wrap"><img src="${doc.fileUrl}" alt="${escapeHtml(doc.title)}" class="modal-img ${doc.isPassport ? "protected-img" : ""}" draggable="false" />${doc.isPassport ? '<div class="protected-layer"></div>' : ""}</div>`
+            ? `<div class="modal-img-wrap"><img src="${doc.fileUrl}" alt="${escapeHtml(doc.title)}" class="modal-img ${restrictDoc ? "protected-img" : ""}" draggable="false" />${restrictDoc ? '<div class="protected-layer"></div>' : ""}</div>`
             : `<iframe src="${frameSrc}" class="modal-pdf" title="${escapeHtml(doc.title)}"></iframe>`
           }
         </div>
         <div class="modal-body modal-caption">
-          <span>${escapeHtml(doc.title)} ${doc.isPassport ? "• View Only (No Download)" : "• View & Download"}</span>
-          ${doc.isPassport
-            ? '<span><i class="fas fa-lock"></i> View only</span>'
+          <span>${escapeHtml(doc.title)} ${restrictDoc ? "• View Only (Permission Required to Download)" : "• Permitted"}</span>
+          ${restrictDoc
+            ? `<button type="button" class="btn btn-air btn-sm" onclick="openPermissionModal('${escapeHtml(doc.title)}')"><i class="fas fa-lock"></i> Request Permission</button>`
             : `<a href="${doc.fileUrl}" download="${escapeHtml(doc.fileName)}" class="btn btn-air btn-sm"><i class="fas fa-download"></i> Download</a>`
           }
         </div>
@@ -2903,7 +3239,7 @@ void displayScene(void) {
         <div class="cert-grid">
           ${current.certificates.map((cert, cIdx) => `
             <div class="cert-card">
-              <div class="cert-thumb" onclick="previewPhotoModal('${cert.image}', '${escapeHtml(cert.title)} — ${escapeHtml(cert.issuer)}', false)">
+              <div class="cert-thumb" onclick="previewPhotoModal('${cert.image}', '${escapeHtml(cert.title)} — ${escapeHtml(cert.issuer)}', true)">
                 ${cert.image
                   ? `<img src="${cert.image}" alt="${escapeHtml(cert.title)}" />`
                   : `<div class="edu-placeholder"><i class="fas fa-certificate" style="font-size:1.3rem;margin-bottom:4px;color:var(--scout-warm);"></i>Certificate Slot</div>`
@@ -2913,7 +3249,7 @@ void displayScene(void) {
                 <strong>${escapeHtml(cert.title)}</strong>
                 <small>${escapeHtml(cert.issuer)}</small>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <button type="button" class="btn btn-line btn-sm" onclick="previewPhotoModal('${cert.image}', '${escapeHtml(cert.title)} — ${escapeHtml(cert.issuer)}', false)">
+                  <button type="button" class="btn btn-line btn-sm" onclick="previewPhotoModal('${cert.image}', '${escapeHtml(cert.title)} — ${escapeHtml(cert.issuer)}', true)">
                     <i class="fas fa-eye"></i> View
                   </button>
                   <label class="btn btn-line btn-sm" style="cursor:pointer;">
@@ -2929,7 +3265,7 @@ void displayScene(void) {
         <div class="sub-block-title"><i class="fas fa-images"></i> Scout Gallery</div>
         <div class="gallery-grid">
           ${current.gallery.map((g) => `
-            <div class="gallery-item" onclick="previewPhotoModal('${g.src}', '${escapeHtml(g.caption)}', false)">
+            <div class="gallery-item" onclick="previewPhotoModal('${g.src}', '${escapeHtml(g.caption)}', true)">
               ${g.src
                 ? `<img src="${g.src}" alt="${escapeHtml(g.caption)}" />`
                 : `<div class="gallery-empty">Gallery Photo Slot</div>`
@@ -2977,7 +3313,7 @@ void displayScene(void) {
 
       sportsEventsGrid.innerHTML = list.map((ev) => `
         <article class="sport-card anim-item">
-          <div class="sport-pic" onclick="previewPhotoModal('${ev.image}', '${escapeHtml(ev.title)}', false)">
+          <div class="sport-pic" onclick="previewPhotoModal('${ev.image}', '${escapeHtml(ev.title)}', true)">
             ${ev.image
               ? `<img src="${ev.image}" alt="${escapeHtml(ev.title)}" />`
               : `<span><i class="fas fa-medal" style="color:var(--scout-warm);margin-right:6px;"></i>${escapeHtml(ev.sport.toUpperCase())}</span>`
@@ -3005,7 +3341,7 @@ void displayScene(void) {
 
     function renderSportsGallery() {
       document.getElementById("sports-gallery-grid").innerHTML = PORTFOLIO.sportsGallery.map((item) => `
-        <div class="gallery-item" onclick="previewPhotoModal('${item.src}', '${escapeHtml(item.caption)}', false)">
+        <div class="gallery-item" onclick="previewPhotoModal('${item.src}', '${escapeHtml(item.caption)}', true)">
           ${item.src
             ? `<img src="${item.src}" alt="${escapeHtml(item.caption)}" />`
             : `<div class="gallery-empty">Sports Photo Slot</div>`
@@ -3024,7 +3360,7 @@ void displayScene(void) {
       showToast("Added photo to Sports gallery.");
     });
 
-    /* Tour & Travels (National & International) */
+    /* Tour & Travels */
     const tourPlacesGrid = document.getElementById("tour-places-grid");
     const tourRegionTabs = document.querySelectorAll("#tour-region-tabs .sub-pill");
     let currentTourRegion = "all";
@@ -3039,7 +3375,7 @@ void displayScene(void) {
         const realIdx = PORTFOLIO.tourPlaces.indexOf(place);
         return `
           <article class="tour-card anim-item">
-            <div class="tour-pic" onclick="previewPhotoModal('${place.image}', '${escapeHtml(place.title)} — ${escapeHtml(place.location)}', false)">
+            <div class="tour-pic" onclick="previewPhotoModal('${place.image}', '${escapeHtml(place.title)} — ${escapeHtml(place.location)}', true)">
               ${place.image
                 ? `<img src="${place.image}" alt="${escapeHtml(place.title)}" />`
                 : `<span><i class="fas fa-map-location-dot" style="color:var(--accent-secondary);margin-right:6px;"></i>${escapeHtml(place.region.toUpperCase())} PHOTO</span>`
@@ -3051,7 +3387,7 @@ void displayScene(void) {
               <div class="tour-loc"><i class="fas fa-location-dot"></i> ${escapeHtml(place.location)}</div>
               <p>${escapeHtml(place.note)}</p>
               <div class="edu-actions">
-                <button type="button" class="btn btn-line btn-sm" onclick="previewPhotoModal('${place.image}', '${escapeHtml(place.title)} — ${escapeHtml(place.location)}', false)">
+                <button type="button" class="btn btn-line btn-sm" onclick="previewPhotoModal('${place.image}', '${escapeHtml(place.title)} — ${escapeHtml(place.location)}', true)">
                   <i class="fas fa-eye"></i> Show Pic
                 </button>
                 <label class="btn btn-line btn-sm" style="cursor:pointer;">
@@ -3088,7 +3424,7 @@ void displayScene(void) {
 
     function renderTourGallery() {
       document.getElementById("tour-gallery-grid").innerHTML = PORTFOLIO.tourGallery.map((item) => `
-        <div class="gallery-item" onclick="previewPhotoModal('${item.src}', '${escapeHtml(item.caption)}', false)">
+        <div class="gallery-item" onclick="previewPhotoModal('${item.src}', '${escapeHtml(item.caption)}', true)">
           ${item.src
             ? `<img src="${item.src}" alt="${escapeHtml(item.caption)}" />`
             : `<div class="gallery-empty">Travel Photo Slot</div>`
@@ -3124,7 +3460,7 @@ void displayScene(void) {
         <div class="cert-grid">
           ${intl.certificates.map((c, idx) => `
             <div class="cert-card">
-              <div class="cert-thumb" onclick="previewPhotoModal('${c.image}', '${escapeHtml(c.title)}', false)">
+              <div class="cert-thumb" onclick="previewPhotoModal('${c.image}', '${escapeHtml(c.title)}', true)">
                 ${c.image
                   ? `<img src="${c.image}" alt="${escapeHtml(c.title)}" />`
                   : `<div class="edu-placeholder"><i class="fas fa-award" style="font-size:1.3rem;margin-bottom:4px;color:var(--scout-warm);"></i>Certificate Slot</div>`
@@ -3134,7 +3470,7 @@ void displayScene(void) {
                 <strong>${escapeHtml(c.title)}</strong>
                 <small>${escapeHtml(c.issuer)}</small>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <button type="button" class="btn btn-line btn-sm" onclick="previewPhotoModal('${c.image}', '${escapeHtml(c.title)}', false)">
+                  <button type="button" class="btn btn-line btn-sm" onclick="previewPhotoModal('${c.image}', '${escapeHtml(c.title)}', true)">
                     <i class="fas fa-eye"></i> View
                   </button>
                   <label class="btn btn-line btn-sm" style="cursor:pointer;">
@@ -3150,7 +3486,7 @@ void displayScene(void) {
         <div class="sub-block-title"><i class="fas fa-images"></i> Event Gallery</div>
         <div class="gallery-grid">
           ${intl.gallery.map((g) => `
-            <div class="gallery-item" onclick="previewPhotoModal('${g.src}', '${escapeHtml(g.caption)}', false)">
+            <div class="gallery-item" onclick="previewPhotoModal('${g.src}', '${escapeHtml(g.caption)}', true)">
               ${g.src
                 ? `<img src="${g.src}" alt="${escapeHtml(g.caption)}" />`
                 : `<div class="gallery-empty">Event Photo Slot</div>`
@@ -3207,24 +3543,39 @@ void displayScene(void) {
       </article>
     `).join("");
 
-    /* Video & CV */
+    /* Video & CV (Permission-Gated Download) */
     const resumeVideoEl = document.getElementById("resume-video");
     resumeVideoEl.addEventListener("contextmenu", (e) => e.preventDefault());
 
+    const CV_FILE_URL = "https://sabbir87.github.io/sabbir-portfolio/CV_Sabbir_Ahommed.pdf";
+
+    document.getElementById("cv-download-btn").addEventListener("click", () => {
+      if (!isPermissionGranted) {
+        openPermissionModal("CV Download (CV_Sabbir_Ahommed.pdf)");
+        return;
+      }
+      const a = document.createElement("a");
+      a.href = CV_FILE_URL;
+      a.download = "CV_Sabbir_Ahommed.pdf";
+      a.target = "_blank";
+      a.click();
+    });
+
     document.getElementById("cv-preview-btn").addEventListener("click", () => {
-      const cvUrl = document.getElementById("cv-download-link").getAttribute("href");
+      const frameSrc = isPermissionGranted ? CV_FILE_URL : `${CV_FILE_URL}#toolbar=0&navpanes=0`;
       openModal(`
-        <iframe src="${cvUrl}" class="modal-pdf" title="CV Preview"></iframe>
+        <iframe src="${frameSrc}" class="modal-pdf" title="CV Preview"></iframe>
         <div class="modal-body modal-caption">
           <span>CV_Sabbir_Ahommed.pdf</span>
-          <a href="${cvUrl}" target="_blank" rel="noopener" class="btn btn-line btn-sm">
-            <i class="fas fa-external-link-alt"></i> Open in Tab
-          </a>
+          ${isPermissionGranted
+            ? `<a href="${CV_FILE_URL}" download="CV_Sabbir_Ahommed.pdf" target="_blank" rel="noopener" class="btn btn-air btn-sm"><i class="fas fa-download"></i> Download CV</a>`
+            : `<button type="button" class="btn btn-air btn-sm" onclick="openPermissionModal('CV Download')"><i class="fas fa-lock"></i> Request Permission to Download</button>`
+          }
         </div>
       `);
     });
 
-    /* Contact Info & Simple Message Form (Sequence Preserved) */
+    /* Contact Info & Simple Message Form */
     document.getElementById("contact-info-stack").innerHTML = PORTFOLIO.contactItems.map((item) => `
       <div class="c-card anim-item">
         <div class="c-card-left">
@@ -3247,6 +3598,10 @@ void displayScene(void) {
     `).join("");
 
     window.copyText = function(val) {
+      if (!isPermissionGranted) {
+        openPermissionModal(`Copy Contact Info (${val})`);
+        return;
+      }
       navigator.clipboard.writeText(val).then(() => showToast("Copied to clipboard."));
     };
 
