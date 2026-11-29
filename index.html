@@ -93,12 +93,12 @@
       }
     }
 
-    /* Privacy Blur Shield */
+    /* Privacy Capture Shield (Only shown on capture/copy/print shortcut) */
     .privacy-shield {
       position: fixed;
       inset: 0;
-      background: rgba(6, 15, 33, 0.97);
-      backdrop-filter: blur(24px);
+      background: rgba(6, 15, 33, 0.96);
+      backdrop-filter: blur(18px);
       z-index: 9999;
       display: none;
       align-items: center;
@@ -1781,7 +1781,7 @@
 </head>
 <body>
 
-  <!-- PRIVACY & ANTI-SCREENSHOT SHIELD -->
+  <!-- PRIVACY CAPTURE SHIELD (Shown ONLY on screenshot/copy/print shortcut) -->
   <div class="privacy-shield" id="privacy-shield">
     <div class="shield-card">
       <i class="fas fa-shield-halved lock-ico"></i>
@@ -2158,30 +2158,49 @@
 
   <script>
     /* =====================================================================
-       SECURITY & PERMISSION CONFIGURATION
-       - Request Access UI is hidden by default and opens ONLY when a
-         visitor attempts to take a screenshot or download a file.
-       - Owner Email: sabbirahommed91@gmail.com
-       - Change ownerUnlockCode to your own private code.
+       PERMANENT GMAIL MESSAGE TEMPLATE (FROZEN — WON'T CHANGE ON CODE EDITS)
     ===================================================================== */
-    const SECURITY_CONFIG = {
+    const PERMANENT_GMAIL_TEMPLATE = Object.freeze({
       ownerEmail: "sabbirahommed91@gmail.com",
-      ownerUnlockCode: "SABBIR2026ALLOW",
-      formspreeEndpoint: ""
-    };
-
-    let isPermissionGranted = sessionStorage.getItem("sabbir_access_granted") === "true";
+      defaultSubject: "Portfolio Contact — Sabbir Ahommed",
+      buildBody: function({ name = "", mail = "", text = "" }) {
+        return [
+          "Assalamu Alaikum / Hello Sabbir Ahommed,",
+          "",
+          "You received a new message from your portfolio website:",
+          `Sender Name: ${name}`,
+          `Sender Email: ${mail}`,
+          "",
+          "Message:",
+          text,
+          "",
+          "---",
+          "Sent via Sabbir Ahommed Portfolio"
+        ].join("\n");
+      }
+    });
 
     function getGmailComposeUrl(toEmail, subject = "", body = "") {
       const params = new URLSearchParams({
         view: "cm",
         fs: "1",
-        to: toEmail
+        to: toEmail || PERMANENT_GMAIL_TEMPLATE.ownerEmail
       });
       if (subject) params.set("su", subject);
       if (body) params.set("body", body);
       return `https://mail.google.com/mail/?${params.toString()}`;
     }
+
+    /* =====================================================================
+       SECURITY & PERMISSION CONFIGURATION
+    ===================================================================== */
+    const SECURITY_CONFIG = {
+      ownerEmail: PERMANENT_GMAIL_TEMPLATE.ownerEmail,
+      ownerUnlockCode: "SABBIR2026ALLOW",
+      formspreeEndpoint: ""
+    };
+
+    let isPermissionGranted = sessionStorage.getItem("sabbir_access_granted") === "true";
 
     const PORTFOLIO = {
       roles: [
@@ -2197,7 +2216,15 @@
         { name: "LinkedIn", icon: "fab fa-linkedin-in", url: "https://www.linkedin.com/" },
         { name: "Telegram", icon: "fab fa-telegram-plane", url: "http://t.me/sabbir_r8969" },
         { name: "WhatsApp", icon: "fab fa-whatsapp", url: "https://wa.me/8801721994526" },
-        { name: "Gmail", icon: "fas fa-envelope", url: getGmailComposeUrl("sabbirahommed91@gmail.com", "Portfolio Inquiry — Sabbir Ahommed") }
+        {
+          name: "Gmail",
+          icon: "fas fa-envelope",
+          url: getGmailComposeUrl(
+            PERMANENT_GMAIL_TEMPLATE.ownerEmail,
+            PERMANENT_GMAIL_TEMPLATE.defaultSubject,
+            PERMANENT_GMAIL_TEMPLATE.buildBody({ name: "Visitor", mail: "", text: "" })
+          )
+        }
       ],
 
       personalInfo: [
@@ -2495,14 +2522,22 @@ void displayScene(void) {
           label: "Personal Mail (Gmail)",
           value: "sabbirahommed91@gmail.com",
           copy: "sabbirahommed91@gmail.com",
-          url: getGmailComposeUrl("sabbirahommed91@gmail.com", "Contact from Portfolio")
+          url: getGmailComposeUrl(
+            "sabbirahommed91@gmail.com",
+            PERMANENT_GMAIL_TEMPLATE.defaultSubject,
+            PERMANENT_GMAIL_TEMPLATE.buildBody({ name: "", mail: "", text: "" })
+          )
         },
         {
           icon: "fas fa-graduation-cap",
           label: "Education Mail (Gmail)",
           value: "ahommed23105101349@diu.edu.bd",
           copy: "ahommed23105101349@diu.edu.bd",
-          url: getGmailComposeUrl("ahommed23105101349@diu.edu.bd", "Academic / DIU Inquiry")
+          url: getGmailComposeUrl(
+            "ahommed23105101349@diu.edu.bd",
+            "Academic / DIU Inquiry — Sabbir Ahommed",
+            PERMANENT_GMAIL_TEMPLATE.buildBody({ name: "", mail: "", text: "" })
+          )
         },
         {
           icon: "fab fa-whatsapp",
@@ -2543,9 +2578,9 @@ void displayScene(void) {
     };
 
     /* =====================================================================
-       ANTI-SCREENSHOT, VIEW NOTIFICATION & ON-DEMAND PERMISSION SYSTEM
-       - Permission modal is hidden by default and opens ONLY when
-         screenshot/capture or download is attempted.
+       ANTI-SCREENSHOT & ON-DEMAND PERMISSION SYSTEM
+       - Does NOT trigger on normal tab switching or window blur so the
+         shield never pops up annoyingly while browsing.
     ===================================================================== */
     const privacyShieldEl = document.getElementById("privacy-shield");
 
@@ -2622,12 +2657,6 @@ void displayScene(void) {
       }
     });
 
-    window.addEventListener("blur", () => {
-      if (!isPermissionGranted) {
-        privacyShieldEl.classList.add("active");
-      }
-    });
-
     document.getElementById("shield-resume-btn").addEventListener("click", () => {
       privacyShieldEl.classList.remove("active");
     });
@@ -2650,7 +2679,7 @@ void displayScene(void) {
           </div>
 
           <p class="panel-note" style="margin-bottom:14px;">
-            Screenshots and downloads are not allowed without permission from <strong>Sabbir Ahommed</strong>. Send a request to <strong>${SECURITY_CONFIG.ownerEmail}</strong>; once allowed, enter the approval code below.
+            Screenshots and downloads are not allowed without permission from <strong>Sabbir Ahommed</strong>. Send a request to <strong>${PERMANENT_GMAIL_TEMPLATE.ownerEmail}</strong>; once allowed, enter the approval code below.
           </p>
 
           <form id="perm-request-form" style="margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--border);">
@@ -2694,18 +2723,13 @@ void displayScene(void) {
         sendSilentAlert("Permission Request Submitted", `Visitor: ${vName} (${vEmail}) | Reason: ${vReason}`);
 
         const subject = `Permission Request (${requestedItem}) — ${vName}`;
-        const body =
-          `Hello Sabbir Ahommed,\n\n` +
-          `A visitor is requesting permission on your portfolio:\n` +
-          `- Visitor Name: ${vName}\n` +
-          `- Visitor Email: ${vEmail}\n` +
-          `- Requested Access: ${requestedItem}\n` +
-          `- Reason: ${vReason}\n` +
-          `- Time (BD): ${info.time}\n` +
-          `- Device/OS: ${info.platform} (${info.screen})\n\n` +
-          `Please reply with your approval code if you allow this request.`;
+        const body = PERMANENT_GMAIL_TEMPLATE.buildBody({
+          name: vName,
+          mail: vEmail,
+          text: `Requested Access: ${requestedItem}\nReason: ${vReason}\nTime (BD): ${info.time}\nDevice/OS: ${info.platform} (${info.screen})`
+        });
 
-        window.open(getGmailComposeUrl(SECURITY_CONFIG.ownerEmail, subject, body), "_blank", "noopener,noreferrer");
+        window.open(getGmailComposeUrl(PERMANENT_GMAIL_TEMPLATE.ownerEmail, subject, body), "_blank", "noopener,noreferrer");
         showToast("Opening Gmail to send permission request...");
       });
 
@@ -3402,7 +3426,7 @@ void displayScene(void) {
       `);
     });
 
-    /* Contact Info & Gmail Message Form */
+    /* Contact Info & Permanent Gmail Message Form */
     document.getElementById("contact-info-stack").innerHTML = PORTFOLIO.contactItems.map((item) => `
       <div class="c-card anim-item">
         <div class="c-card-left">
@@ -3437,9 +3461,9 @@ void displayScene(void) {
       const name = document.getElementById("sender-name").value.trim();
       const mail = document.getElementById("sender-mail").value.trim();
       const text = document.getElementById("sender-text").value.trim();
-      const subject = `Message from ${name}`;
-      const body = `Name: ${name}\nMail: ${mail}\n\n${text}`;
-      window.open(getGmailComposeUrl(SECURITY_CONFIG.ownerEmail, subject, body), "_blank", "noopener,noreferrer");
+      const subject = `${PERMANENT_GMAIL_TEMPLATE.defaultSubject} — ${name}`;
+      const body = PERMANENT_GMAIL_TEMPLATE.buildBody({ name, mail, text });
+      window.open(getGmailComposeUrl(PERMANENT_GMAIL_TEMPLATE.ownerEmail, subject, body), "_blank", "noopener,noreferrer");
       showToast("Opening Gmail compose...");
     });
 
