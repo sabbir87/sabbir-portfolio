@@ -65,6 +65,7 @@
       transition: background-color var(--ease), color var(--ease);
       user-select: none;
       -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
 
     input, textarea, select {
@@ -72,7 +73,13 @@
       -webkit-user-select: text;
     }
 
-    /* Print / Screenshot Deterrent */
+    img {
+      -webkit-user-drag: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
     @media print {
       body * {
         display: none !important;
@@ -86,12 +93,12 @@
       }
     }
 
-    /* Privacy Blur Shield when window loses focus or capture key pressed */
+    /* Privacy Blur Shield */
     .privacy-shield {
       position: fixed;
       inset: 0;
-      background: rgba(6, 15, 33, 0.96);
-      backdrop-filter: blur(22px);
+      background: rgba(6, 15, 33, 0.97);
+      backdrop-filter: blur(24px);
       z-index: 9999;
       display: none;
       align-items: center;
@@ -110,7 +117,7 @@
       border: 1px solid var(--accent-secondary);
       border-radius: 16px;
       padding: 26px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
     }
 
     .shield-card i.lock-ico {
@@ -1148,17 +1155,6 @@
       color: var(--muted);
     }
 
-    .session-add-bar {
-      margin-top: 18px;
-      padding-top: 14px;
-      border-top: 1px dashed var(--border);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
     .sports-list {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -1812,7 +1808,7 @@
       <i class="fas fa-shield-halved lock-ico"></i>
       <h3>Protected Content — Capture Blocked</h3>
       <p>
-        Screen capture, printing, or unauthorized copying is restricted by <strong>Sabbir Ahommed</strong>. To request permission for screenshot or download, notify the owner first.
+        Screen capture, printing, or unauthorized copying is restricted by <strong>Sabbir Ahommed</strong>. Request permission via email first; once approved, you will receive an access code.
       </p>
       <div class="shield-actions">
         <button type="button" class="btn btn-air btn-sm" id="shield-request-btn">
@@ -1944,10 +1940,7 @@
       </div>
 
       <div class="info-grid" id="personal-info-grid"></div>
-
-      <!-- NID CARD & PASSPORT -->
       <div class="id-docs-grid" id="identity-docs-grid"></div>
-
       <div class="edu-grid" id="education-grid"></div>
     </div>
   </section>
@@ -2020,13 +2013,6 @@
             <i class="fas fa-images"></i> Sports Gallery
           </div>
           <div class="gallery-grid" id="sports-gallery-grid"></div>
-          <div class="session-add-bar">
-            <span class="panel-note">Add sports photos to preview in this session:</span>
-            <label class="btn btn-line btn-sm" style="cursor: pointer;">
-              <i class="fas fa-plus"></i> Add Sports Photo
-              <input type="file" accept="image/*" hidden id="sports-photo-input" />
-            </label>
-          </div>
         </div>
       </div>
     </div>
@@ -2054,13 +2040,6 @@
           <i class="fas fa-camera-retro"></i> Travel Photo Showcase
         </div>
         <div class="gallery-grid" id="tour-gallery-grid"></div>
-        <div class="session-add-bar">
-          <span class="panel-note">Add a National or International travel photo (session preview):</span>
-          <label class="btn btn-line btn-sm" style="cursor: pointer;">
-            <i class="fas fa-plus"></i> Add Travel Photo
-            <input type="file" accept="image/*" hidden id="tour-photo-upload" />
-          </label>
-        </div>
       </div>
     </div>
   </section>
@@ -2205,18 +2184,17 @@
   <script>
     /* =====================================================================
        SECURITY & PERMISSION CONFIGURATION
-       1. Owner Email: sabbirahommed91@gmail.com
-       2. Change OWNER_UNLOCK_CODE below to your private secret code.
-          When a visitor requests screenshot/download permission, you receive
-          an email notification and reply with this code to allow them.
-       3. Optional: Add your Formspree endpoint (e.g. "https://formspree.io/f/xxxxxxx")
-          inside FORMSPREE_ENDPOINT to receive silent background email alerts
-          whenever someone visits or requests permission.
+       - Content editing is handled directly inside the PORTFOLIO object below.
+         No public Add/Upload/Edit buttons are shown on the page.
+       - Owner Email: sabbirahommed91@gmail.com
+       - Change ownerUnlockCode to your own private code.
+       - Optional: Paste a Formspree URL in formspreeEndpoint for silent
+         background email notifications on page views & capture attempts.
     ===================================================================== */
     const SECURITY_CONFIG = {
       ownerEmail: "sabbirahommed91@gmail.com",
       ownerUnlockCode: "SABBIR2026ALLOW",
-      formspreeEndpoint: "" // Optional: paste Formspree URL for silent background email alerts
+      formspreeEndpoint: ""
     };
 
     let isPermissionGranted = sessionStorage.getItem("sabbir_access_granted") === "true";
@@ -2608,7 +2586,6 @@ void displayScene(void) {
       };
     }
 
-    // Silent background alert if Formspree endpoint is configured
     function sendSilentAlert(eventType, extraInfo = "") {
       if (!SECURITY_CONFIG.formspreeEndpoint) return;
       const info = getVisitorDetails();
@@ -2624,7 +2601,6 @@ void displayScene(void) {
       }).catch(() => {});
     }
 
-    // Notify on page visit (once per session)
     if (!sessionStorage.getItem("sabbir_visit_logged")) {
       sessionStorage.setItem("sabbir_visit_logged", "true");
       sendSilentAlert("New Portfolio Page View", "A visitor opened Sabbir Ahommed's portfolio.");
@@ -2636,7 +2612,6 @@ void displayScene(void) {
       sendSilentAlert("Screenshot / Capture Attempt Blocked", reasonText);
     }
 
-    // Block Right Click across the entire page
     document.addEventListener("contextmenu", (e) => {
       if (!isPermissionGranted) {
         e.preventDefault();
@@ -2644,13 +2619,19 @@ void displayScene(void) {
       }
     });
 
-    // Block PrintScreen, DevTools, Save, Print, Copy shortcuts
+    document.addEventListener("copy", (e) => {
+      if (!isPermissionGranted && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
+        e.preventDefault();
+        triggerCaptureShield("Copy attempt blocked");
+      }
+    });
+
     document.addEventListener("keydown", (e) => {
       if (isPermissionGranted) return;
       const key = e.key.toLowerCase();
       if (
         e.key === "PrintScreen" ||
-        (e.ctrlKey && ["s", "p", "u", "c"].includes(key)) ||
+        (e.ctrlKey && ["s", "p", "u", "c", "a"].includes(key)) ||
         (e.ctrlKey && e.shiftKey && ["i", "j", "c", "s"].includes(key)) ||
         (e.metaKey && e.shiftKey && ["3", "4", "5"].includes(key)) ||
         e.key === "F12"
@@ -2661,7 +2642,6 @@ void displayScene(void) {
       }
     });
 
-    // Clear clipboard & show shield on PrintScreen keyup
     document.addEventListener("keyup", (e) => {
       if (!isPermissionGranted && e.key === "PrintScreen") {
         try { navigator.clipboard.writeText(""); } catch (_) {}
@@ -2669,9 +2649,14 @@ void displayScene(void) {
       }
     });
 
-    // Blur screen immediately when tab loses focus / snipping tool opens
     window.addEventListener("blur", () => {
       if (!isPermissionGranted) {
+        privacyShieldEl.classList.add("active");
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!isPermissionGranted && document.hidden) {
         privacyShieldEl.classList.add("active");
       }
     });
@@ -2898,7 +2883,7 @@ void displayScene(void) {
       </div>
     `).join("");
 
-    /* Render Social Media Icons (Facebook, Instagram, LinkedIn, Telegram, WhatsApp, Gmail) */
+    /* Render Social Media Icons */
     function buildSocialButtons() {
       return PORTFOLIO.socials.map((s) => `
         <a
@@ -2960,7 +2945,7 @@ void displayScene(void) {
 
     window.previewPhotoModal = function(src, caption, viewOnly = true) {
       if (!src) {
-        showToast("Add an image first to preview.");
+        showToast("Image not added yet.");
         return;
       }
       const lockImg = viewOnly || !isPermissionGranted;
@@ -2976,7 +2961,7 @@ void displayScene(void) {
       `);
     };
 
-    /* Identity Docs: Permission-Gated Download */
+    /* Identity Docs: View & Permission-Gated Download (No Visitor Upload) */
     function renderIdentityDocs() {
       document.getElementById("identity-docs-grid").innerHTML = PORTFOLIO.identityDocs.map((doc, idx) => {
         const canDownload = !doc.isPassport && isPermissionGranted;
@@ -3010,11 +2995,6 @@ void displayScene(void) {
                   <i class="fas fa-lock"></i> Request Download
                 </button>
               `}
-
-              <label class="btn btn-line btn-sm" style="cursor:pointer;">
-                <i class="fas fa-upload"></i> ${doc.isPassport ? "Attach View File" : "Attach PDF"}
-                <input type="file" accept="application/pdf,image/*" hidden onchange="uploadIdentityFile(event, ${idx})" />
-              </label>
             </div>
           </article>
         `;
@@ -3022,24 +3002,15 @@ void displayScene(void) {
       refreshRevealAnimations();
     }
 
-    window.uploadIdentityFile = function(e, idx) {
-      const file = e.target.files[0];
-      if (!file) return;
-      PORTFOLIO.identityDocs[idx].fileUrl = URL.createObjectURL(file);
-      PORTFOLIO.identityDocs[idx].fileName = file.name;
-      renderIdentityDocs();
-      showToast(`${PORTFOLIO.identityDocs[idx].title} attached for this session.`);
-    };
-
     window.openIdentityDocModal = function(idx) {
       const doc = PORTFOLIO.identityDocs[idx];
       if (!doc || !doc.fileUrl) {
-        showToast(`No ${doc ? doc.title : "document"} file attached yet. Use Attach to preview.`);
+        showToast(`${doc ? doc.title : "Document"} file is currently set to View Only / not attached.`);
         return;
       }
 
       const restrictDoc = doc.isPassport || !isPermissionGranted;
-      const isImage = /\.(png|jpe?g|webp|gif)(\?|$)/i.test(doc.fileUrl) || doc.fileUrl.startsWith("blob:");
+      const isImage = /\.(png|jpe?g|webp|gif)(\?|$)/i.test(doc.fileUrl);
       const frameSrc = restrictDoc ? `${doc.fileUrl}#toolbar=0&navpanes=0` : doc.fileUrl;
 
       openModal(`
@@ -3136,7 +3107,7 @@ void displayScene(void) {
     }
     runTyped();
 
-    /* Personal & Education */
+    /* Personal & Education (No Visitor Upload Buttons) */
     document.getElementById("personal-info-grid").innerHTML = PORTFOLIO.personalInfo.map((item) => `
       <div class="info-box anim-item">
         <i class="${item.icon}"></i>
@@ -3148,7 +3119,7 @@ void displayScene(void) {
     `).join("");
 
     function renderEducation() {
-      document.getElementById("education-grid").innerHTML = PORTFOLIO.education.map((edu, i) => `
+      document.getElementById("education-grid").innerHTML = PORTFOLIO.education.map((edu) => `
         <article class="edu-card anim-item">
           <div class="edu-media" ${edu.viewOnly ? 'oncontextmenu="return false;"' : ""}>
             ${edu.image
@@ -3163,35 +3134,21 @@ void displayScene(void) {
             <h3>${escapeHtml(edu.title)}</h3>
             <p class="edu-inst">${escapeHtml(edu.institution)}</p>
             <p class="edu-res">${escapeHtml(edu.result)}</p>
-            <div class="edu-actions">
-              ${edu.image ? `
+            ${edu.image ? `
+              <div class="edu-actions">
                 <button type="button" class="btn btn-line btn-sm" onclick="previewPhotoModal('${edu.image}', '${escapeHtml(edu.title)} — ${escapeHtml(edu.institution)}', ${edu.viewOnly})">
                   <i class="fas fa-eye"></i> View
                 </button>
-              ` : ""}
-              ${edu.viewOnly ? "" : `
-                <label class="btn btn-line btn-sm" style="cursor:pointer;">
-                  <i class="fas fa-upload"></i> Upload Photo
-                  <input type="file" accept="image/*" hidden onchange="uploadEduPhoto(event, ${i})" />
-                </label>
-              `}
-            </div>
+              </div>
+            ` : ""}
           </div>
         </article>
       `).join("");
       refreshRevealAnimations();
     }
-
-    window.uploadEduPhoto = function(e, idx) {
-      const file = e.target.files[0];
-      if (!file) return;
-      PORTFOLIO.education[idx].image = URL.createObjectURL(file);
-      renderEducation();
-      showToast("Photo updated for this session.");
-    };
     renderEducation();
 
-    /* Activities: Scout & Sports */
+    /* Activities: Scout & Sports (No Visitor Upload Buttons) */
     const partTabs = document.querySelectorAll("#activity-part-tabs .tab-pill");
     const scoutPart = document.getElementById("scout-part");
     const sportsPart = document.getElementById("sports-part");
@@ -3226,7 +3183,6 @@ void displayScene(void) {
       });
 
       const current = PORTFOLIO.scoutActivities.find((a) => a.id === activeScoutKey);
-      const actIndex = PORTFOLIO.scoutActivities.findIndex((a) => a.id === activeScoutKey);
 
       scoutActivityBox.innerHTML = `
         <div class="detail-head">
@@ -3237,7 +3193,7 @@ void displayScene(void) {
 
         <div class="sub-block-title"><i class="fas fa-award"></i> Course & Training Certificates</div>
         <div class="cert-grid">
-          ${current.certificates.map((cert, cIdx) => `
+          ${current.certificates.map((cert) => `
             <div class="cert-card">
               <div class="cert-thumb" onclick="previewPhotoModal('${cert.image}', '${escapeHtml(cert.title)} — ${escapeHtml(cert.issuer)}', true)">
                 ${cert.image
@@ -3248,15 +3204,9 @@ void displayScene(void) {
               <div class="cert-meta">
                 <strong>${escapeHtml(cert.title)}</strong>
                 <small>${escapeHtml(cert.issuer)}</small>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <button type="button" class="btn btn-line btn-sm" onclick="previewPhotoModal('${cert.image}', '${escapeHtml(cert.title)} — ${escapeHtml(cert.issuer)}', true)">
-                    <i class="fas fa-eye"></i> View
-                  </button>
-                  <label class="btn btn-line btn-sm" style="cursor:pointer;">
-                    <i class="fas fa-upload"></i> Add Cert
-                    <input type="file" accept="image/*" hidden onchange="uploadScoutCert(event, ${actIndex}, ${cIdx})" />
-                  </label>
-                </div>
+                <button type="button" class="btn btn-line btn-sm" onclick="previewPhotoModal('${cert.image}', '${escapeHtml(cert.title)} — ${escapeHtml(cert.issuer)}', true)">
+                  <i class="fas fa-eye"></i> View
+                </button>
               </div>
             </div>
           `).join("")}
@@ -3274,33 +3224,9 @@ void displayScene(void) {
             </div>
           `).join("")}
         </div>
-
-        <div class="session-add-bar">
-          <span class="panel-note">Add a photo to this scouting gallery (session preview):</span>
-          <label class="btn btn-line btn-sm" style="cursor:pointer;">
-            <i class="fas fa-plus"></i> Add Gallery Photo
-            <input type="file" accept="image/*" hidden id="scout-gallery-upload" />
-          </label>
-        </div>
       `;
-
-      document.getElementById("scout-gallery-upload").addEventListener("change", (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        current.gallery.push({ src: URL.createObjectURL(file), caption: file.name });
-        renderScoutActivities();
-        showToast("Added photo to Scout gallery.");
-      });
       refreshRevealAnimations();
     }
-
-    window.uploadScoutCert = function(e, actIdx, certIdx) {
-      const file = e.target.files[0];
-      if (!file) return;
-      PORTFOLIO.scoutActivities[actIdx].certificates[certIdx].image = URL.createObjectURL(file);
-      renderScoutActivities();
-      showToast("Certificate preview updated.");
-    };
     renderScoutActivities();
 
     const sportsEventsGrid = document.getElementById("sports-events-grid");
@@ -3352,15 +3278,7 @@ void displayScene(void) {
     }
     renderSportsGallery();
 
-    document.getElementById("sports-photo-input").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      PORTFOLIO.sportsGallery.push({ src: URL.createObjectURL(file), caption: file.name });
-      renderSportsGallery();
-      showToast("Added photo to Sports gallery.");
-    });
-
-    /* Tour & Travels */
+    /* Tour & Travels (No Visitor Upload Buttons) */
     const tourPlacesGrid = document.getElementById("tour-places-grid");
     const tourRegionTabs = document.querySelectorAll("#tour-region-tabs .sub-pill");
     let currentTourRegion = "all";
@@ -3371,47 +3289,31 @@ void displayScene(void) {
         ? PORTFOLIO.tourPlaces
         : PORTFOLIO.tourPlaces.filter((t) => t.region === region);
 
-      tourPlacesGrid.innerHTML = list.map((place) => {
-        const realIdx = PORTFOLIO.tourPlaces.indexOf(place);
-        return `
-          <article class="tour-card anim-item">
-            <div class="tour-pic" onclick="previewPhotoModal('${place.image}', '${escapeHtml(place.title)} — ${escapeHtml(place.location)}', true)">
-              ${place.image
-                ? `<img src="${place.image}" alt="${escapeHtml(place.title)}" />`
-                : `<span><i class="fas fa-map-location-dot" style="color:var(--accent-secondary);margin-right:6px;"></i>${escapeHtml(place.region.toUpperCase())} PHOTO</span>`
-              }
-            </div>
-            <div class="tour-body">
-              <span class="sport-type">${escapeHtml(place.region === "national" ? "National (Desh)" : "International (Abroad)")}</span>
-              <h3>${escapeHtml(place.title)}</h3>
-              <div class="tour-loc"><i class="fas fa-location-dot"></i> ${escapeHtml(place.location)}</div>
-              <p>${escapeHtml(place.note)}</p>
+      tourPlacesGrid.innerHTML = list.map((place) => `
+        <article class="tour-card anim-item">
+          <div class="tour-pic" onclick="previewPhotoModal('${place.image}', '${escapeHtml(place.title)} — ${escapeHtml(place.location)}', true)">
+            ${place.image
+              ? `<img src="${place.image}" alt="${escapeHtml(place.title)}" />`
+              : `<span><i class="fas fa-map-location-dot" style="color:var(--accent-secondary);margin-right:6px;"></i>${escapeHtml(place.region.toUpperCase())} PHOTO</span>`
+            }
+          </div>
+          <div class="tour-body">
+            <span class="sport-type">${escapeHtml(place.region === "national" ? "National (Desh)" : "International (Abroad)")}</span>
+            <h3>${escapeHtml(place.title)}</h3>
+            <div class="tour-loc"><i class="fas fa-location-dot"></i> ${escapeHtml(place.location)}</div>
+            <p>${escapeHtml(place.note)}</p>
+            ${place.image ? `
               <div class="edu-actions">
                 <button type="button" class="btn btn-line btn-sm" onclick="previewPhotoModal('${place.image}', '${escapeHtml(place.title)} — ${escapeHtml(place.location)}', true)">
                   <i class="fas fa-eye"></i> Show Pic
                 </button>
-                <label class="btn btn-line btn-sm" style="cursor:pointer;">
-                  <i class="fas fa-upload"></i> Add Pic
-                  <input type="file" accept="image/*" hidden onchange="uploadTourPlacePic(event, ${realIdx})" />
-                </label>
               </div>
-            </div>
-          </article>
-        `;
-      }).join("");
+            ` : ""}
+          </div>
+        </article>
+      `).join("");
       refreshRevealAnimations();
     }
-
-    window.uploadTourPlacePic = function(e, idx) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const url = URL.createObjectURL(file);
-      PORTFOLIO.tourPlaces[idx].image = url;
-      PORTFOLIO.tourGallery.push({ src: url, caption: `${PORTFOLIO.tourPlaces[idx].title} (${PORTFOLIO.tourPlaces[idx].location})` });
-      renderTourPlaces();
-      renderTourGallery();
-      showToast("Travel photo added.");
-    };
 
     tourRegionTabs.forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -3435,15 +3337,7 @@ void displayScene(void) {
     }
     renderTourGallery();
 
-    document.getElementById("tour-photo-upload").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      PORTFOLIO.tourGallery.push({ src: URL.createObjectURL(file), caption: file.name });
-      renderTourGallery();
-      showToast("Added photo to Travel gallery.");
-    });
-
-    /* International Event */
+    /* International Event (No Visitor Upload Buttons) */
     function renderInternationalEvent() {
       const intl = PORTFOLIO.internationalEvent;
       document.getElementById("international-box").innerHTML = `
@@ -3458,7 +3352,7 @@ void displayScene(void) {
 
         <div class="sub-block-title"><i class="fas fa-award"></i> Certificate</div>
         <div class="cert-grid">
-          ${intl.certificates.map((c, idx) => `
+          ${intl.certificates.map((c) => `
             <div class="cert-card">
               <div class="cert-thumb" onclick="previewPhotoModal('${c.image}', '${escapeHtml(c.title)}', true)">
                 ${c.image
@@ -3469,15 +3363,9 @@ void displayScene(void) {
               <div class="cert-meta">
                 <strong>${escapeHtml(c.title)}</strong>
                 <small>${escapeHtml(c.issuer)}</small>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <button type="button" class="btn btn-line btn-sm" onclick="previewPhotoModal('${c.image}', '${escapeHtml(c.title)}', true)">
-                    <i class="fas fa-eye"></i> View
-                  </button>
-                  <label class="btn btn-line btn-sm" style="cursor:pointer;">
-                    <i class="fas fa-upload"></i> Add Cert
-                    <input type="file" accept="image/*" hidden onchange="uploadIntlCert(event, ${idx})" />
-                  </label>
-                </div>
+                <button type="button" class="btn btn-line btn-sm" onclick="previewPhotoModal('${c.image}', '${escapeHtml(c.title)}', true)">
+                  <i class="fas fa-eye"></i> View
+                </button>
               </div>
             </div>
           `).join("")}
@@ -3495,32 +3383,8 @@ void displayScene(void) {
             </div>
           `).join("")}
         </div>
-
-        <div class="session-add-bar">
-          <span class="panel-note">Add an international event photo (session preview):</span>
-          <label class="btn btn-line btn-sm" style="cursor:pointer;">
-            <i class="fas fa-plus"></i> Add Event Photo
-            <input type="file" accept="image/*" hidden id="intl-gallery-upload" />
-          </label>
-        </div>
       `;
-
-      document.getElementById("intl-gallery-upload").addEventListener("change", (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        intl.gallery.push({ src: URL.createObjectURL(file), caption: file.name });
-        renderInternationalEvent();
-        showToast("Added photo to International gallery.");
-      });
     }
-
-    window.uploadIntlCert = function(e, idx) {
-      const file = e.target.files[0];
-      if (!file) return;
-      PORTFOLIO.internationalEvent.certificates[idx].image = URL.createObjectURL(file);
-      renderInternationalEvent();
-      showToast("Certificate preview updated.");
-    };
     renderInternationalEvent();
 
     /* Projects */
