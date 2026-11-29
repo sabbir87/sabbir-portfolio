@@ -327,27 +327,6 @@
       transform: translateY(-1px);
     }
 
-    .security-status-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 3px 10px;
-      border-radius: 7px;
-      border: 1px solid rgba(234, 179, 8, 0.4);
-      background: rgba(234, 179, 8, 0.12);
-      color: var(--scout-warm);
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all var(--ease);
-    }
-
-    .security-status-btn.unlocked {
-      border-color: rgba(122, 169, 92, 0.45);
-      background: rgba(122, 169, 92, 0.14);
-      color: var(--scout-accent);
-    }
-
     .lang-select {
       padding: 3px 8px;
       border-radius: 7px;
@@ -1823,7 +1802,7 @@
 
   <div class="scroll-progress" id="scroll-progress"></div>
 
-  <!-- TOP BAR: LIVE TIME, DATE, CALENDAR, SECURITY & LANGUAGE SWITCHER -->
+  <!-- TOP BAR: LIVE TIME, DATE, CALENDAR & LANGUAGE SWITCHER -->
   <div class="top-header-wrap">
     <div class="utility-bar">
       <div class="container utility-wrap">
@@ -1833,10 +1812,6 @@
         </div>
 
         <div class="utility-right-group">
-          <button type="button" class="security-status-btn" id="open-permission-btn" title="Request or Unlock Screenshot/Download Permission">
-            <i class="fas fa-shield-halved"></i> <span id="sec-badge-label">Protected (Request Access)</span>
-          </button>
-
           <button type="button" class="cal-trigger-btn" id="open-calendar-btn">
             <i class="fas fa-calendar-days"></i> Calendar
           </button>
@@ -2131,7 +2106,7 @@
       <div class="sec-head anim-item">
         <div class="sec-eyebrow"><i class="fas fa-address-book"></i> Contact</div>
         <h2 class="sec-title">Contact Information</h2>
-        <p class="sec-sub">Reach out via email, WhatsApp, phone, or social channels, or send a quick message using the form.</p>
+        <p class="sec-sub">Reach out via Gmail, WhatsApp, phone, or social channels, or send a quick message using the form.</p>
       </div>
 
       <div class="contact-grid">
@@ -2154,7 +2129,7 @@
             <textarea id="sender-text" class="form-input" placeholder="Write your message..." required></textarea>
           </div>
           <button type="submit" class="btn btn-air" style="width: 100%; justify-content: center;">
-            <i class="fas fa-paper-plane"></i> Send
+            <i class="fas fa-paper-plane"></i> Send via Gmail
           </button>
         </form>
       </div>
@@ -2184,12 +2159,10 @@
   <script>
     /* =====================================================================
        SECURITY & PERMISSION CONFIGURATION
-       - Content editing is handled directly inside the PORTFOLIO object below.
-         No public Add/Upload/Edit buttons are shown on the page.
+       - Request Access UI is hidden by default and opens ONLY when a
+         visitor attempts to take a screenshot or download a file.
        - Owner Email: sabbirahommed91@gmail.com
        - Change ownerUnlockCode to your own private code.
-       - Optional: Paste a Formspree URL in formspreeEndpoint for silent
-         background email notifications on page views & capture attempts.
     ===================================================================== */
     const SECURITY_CONFIG = {
       ownerEmail: "sabbirahommed91@gmail.com",
@@ -2198,6 +2171,17 @@
     };
 
     let isPermissionGranted = sessionStorage.getItem("sabbir_access_granted") === "true";
+
+    function getGmailComposeUrl(toEmail, subject = "", body = "") {
+      const params = new URLSearchParams({
+        view: "cm",
+        fs: "1",
+        to: toEmail
+      });
+      if (subject) params.set("su", subject);
+      if (body) params.set("body", body);
+      return `https://mail.google.com/mail/?${params.toString()}`;
+    }
 
     const PORTFOLIO = {
       roles: [
@@ -2213,7 +2197,7 @@
         { name: "LinkedIn", icon: "fab fa-linkedin-in", url: "https://www.linkedin.com/" },
         { name: "Telegram", icon: "fab fa-telegram-plane", url: "http://t.me/sabbir_r8969" },
         { name: "WhatsApp", icon: "fab fa-whatsapp", url: "https://wa.me/8801721994526" },
-        { name: "Gmail", icon: "fas fa-envelope", url: "mailto:sabbirahommed91@gmail.com" }
+        { name: "Gmail", icon: "fas fa-envelope", url: getGmailComposeUrl("sabbirahommed91@gmail.com", "Portfolio Inquiry — Sabbir Ahommed") }
       ],
 
       personalInfo: [
@@ -2508,17 +2492,17 @@ void displayScene(void) {
       contactItems: [
         {
           icon: "fas fa-envelope",
-          label: "Personal Mail",
+          label: "Personal Mail (Gmail)",
           value: "sabbirahommed91@gmail.com",
           copy: "sabbirahommed91@gmail.com",
-          url: "mailto:sabbirahommed91@gmail.com"
+          url: getGmailComposeUrl("sabbirahommed91@gmail.com", "Contact from Portfolio")
         },
         {
           icon: "fas fa-graduation-cap",
-          label: "Education Mail",
+          label: "Education Mail (Gmail)",
           value: "ahommed23105101349@diu.edu.bd",
           copy: "ahommed23105101349@diu.edu.bd",
-          url: "mailto:ahommed23105101349@diu.edu.bd"
+          url: getGmailComposeUrl("ahommed23105101349@diu.edu.bd", "Academic / DIU Inquiry")
         },
         {
           icon: "fab fa-whatsapp",
@@ -2559,22 +2543,11 @@ void displayScene(void) {
     };
 
     /* =====================================================================
-       ANTI-SCREENSHOT, VIEW NOTIFICATION & PERMISSION GATE SYSTEM
+       ANTI-SCREENSHOT, VIEW NOTIFICATION & ON-DEMAND PERMISSION SYSTEM
+       - Permission modal is hidden by default and opens ONLY when
+         screenshot/capture or download is attempted.
     ===================================================================== */
     const privacyShieldEl = document.getElementById("privacy-shield");
-    const secBtnEl = document.getElementById("open-permission-btn");
-    const secBadgeLabel = document.getElementById("sec-badge-label");
-
-    function updateSecurityUI() {
-      if (isPermissionGranted) {
-        secBtnEl.classList.add("unlocked");
-        secBadgeLabel.textContent = "Permission Unlocked";
-      } else {
-        secBtnEl.classList.remove("unlocked");
-        secBadgeLabel.textContent = "Protected (Request Access)";
-      }
-    }
-    updateSecurityUI();
 
     function getVisitorDetails() {
       return {
@@ -2606,23 +2579,23 @@ void displayScene(void) {
       sendSilentAlert("New Portfolio Page View", "A visitor opened Sabbir Ahommed's portfolio.");
     }
 
-    function triggerCaptureShield(reasonText) {
+    function triggerCaptureAttempt(reasonText) {
       if (isPermissionGranted) return;
-      privacyShieldEl.classList.add("active");
-      sendSilentAlert("Screenshot / Capture Attempt Blocked", reasonText);
+      sendSilentAlert("Screenshot / Capture Attempt", reasonText);
+      openPermissionModal(`Screenshot / Screen Capture (${reasonText})`);
     }
 
     document.addEventListener("contextmenu", (e) => {
       if (!isPermissionGranted) {
         e.preventDefault();
-        showToast("Protected page: Permission required from Sabbir Ahommed.");
+        showToast("Protected content: Right-click disabled.");
       }
     });
 
     document.addEventListener("copy", (e) => {
       if (!isPermissionGranted && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
         e.preventDefault();
-        triggerCaptureShield("Copy attempt blocked");
+        triggerCaptureAttempt("Copy attempt");
       }
     });
 
@@ -2638,25 +2611,19 @@ void displayScene(void) {
       ) {
         e.preventDefault();
         try { navigator.clipboard.writeText(""); } catch (_) {}
-        triggerCaptureShield(`Blocked shortcut: ${e.key}`);
+        triggerCaptureAttempt(e.key);
       }
     });
 
     document.addEventListener("keyup", (e) => {
       if (!isPermissionGranted && e.key === "PrintScreen") {
         try { navigator.clipboard.writeText(""); } catch (_) {}
-        triggerCaptureShield("PrintScreen key detected");
+        triggerCaptureAttempt("PrintScreen");
       }
     });
 
     window.addEventListener("blur", () => {
       if (!isPermissionGranted) {
-        privacyShieldEl.classList.add("active");
-      }
-    });
-
-    document.addEventListener("visibilitychange", () => {
-      if (!isPermissionGranted && document.hidden) {
         privacyShieldEl.classList.add("active");
       }
     });
@@ -2670,10 +2637,6 @@ void displayScene(void) {
       openPermissionModal("Screenshot / Screen Capture Access");
     });
 
-    secBtnEl.addEventListener("click", () => {
-      openPermissionModal("Screenshot & Document Download Access");
-    });
-
     function openPermissionModal(requestedItem = "Screenshot & Download Permission") {
       const info = getVisitorDetails();
       openModal(`
@@ -2681,13 +2644,13 @@ void displayScene(void) {
           <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
             <i class="fas fa-shield-halved" style="color:var(--scout-warm);font-size:1.4rem;"></i>
             <div>
-              <h3>Owner Permission & Visitor Verification</h3>
-              <small style="color:var(--muted);">Item: ${escapeHtml(requestedItem)}</small>
+              <h3>Permission Required — Sabbir Ahommed</h3>
+              <small style="color:var(--muted);">Requested Action: ${escapeHtml(requestedItem)}</small>
             </div>
           </div>
 
           <p class="panel-note" style="margin-bottom:14px;">
-            Screenshots and file downloads are restricted without permission from <strong>Sabbir Ahommed</strong>. Submit a request to notify <strong>${SECURITY_CONFIG.ownerEmail}</strong>, or enter the owner's approval code if already granted.
+            Screenshots and downloads are not allowed without permission from <strong>Sabbir Ahommed</strong>. Send a request to <strong>${SECURITY_CONFIG.ownerEmail}</strong>; once allowed, enter the approval code below.
           </p>
 
           <form id="perm-request-form" style="margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--border);">
@@ -2704,13 +2667,13 @@ void displayScene(void) {
               <input type="text" id="req-visitor-reason" class="form-input" value="Requesting permission for ${escapeHtml(requestedItem)}" required />
             </div>
             <button type="submit" class="btn btn-air" style="width:100%;justify-content:center;">
-              <i class="fas fa-envelope"></i> Send Permission Request to Sabbir's Mail
+              <i class="fas fa-envelope"></i> Send Request via Gmail
             </button>
           </form>
 
           <div>
             <label for="unlock-code-input" style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:6px;">
-              Already have approval code from Sabbir?
+              Enter approval code from Sabbir (if already allowed):
             </label>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <input type="password" id="unlock-code-input" class="form-input" style="flex:1;" placeholder="Enter approval code" />
@@ -2730,8 +2693,8 @@ void displayScene(void) {
 
         sendSilentAlert("Permission Request Submitted", `Visitor: ${vName} (${vEmail}) | Reason: ${vReason}`);
 
-        const subject = encodeURIComponent(`Permission Request (${requestedItem}) — ${vName}`);
-        const body = encodeURIComponent(
+        const subject = `Permission Request (${requestedItem}) — ${vName}`;
+        const body =
           `Hello Sabbir Ahommed,\n\n` +
           `A visitor is requesting permission on your portfolio:\n` +
           `- Visitor Name: ${vName}\n` +
@@ -2740,10 +2703,10 @@ void displayScene(void) {
           `- Reason: ${vReason}\n` +
           `- Time (BD): ${info.time}\n` +
           `- Device/OS: ${info.platform} (${info.screen})\n\n` +
-          `To allow access, reply with your approval code.`
-        );
-        window.location.href = `mailto:${SECURITY_CONFIG.ownerEmail}?subject=${subject}&body=${body}`;
-        showToast("Opening mail to notify Sabbir Ahommed...");
+          `Please reply with your approval code if you allow this request.`;
+
+        window.open(getGmailComposeUrl(SECURITY_CONFIG.ownerEmail, subject, body), "_blank", "noopener,noreferrer");
+        showToast("Opening Gmail to send permission request...");
       });
 
       document.getElementById("verify-unlock-btn").addEventListener("click", () => {
@@ -2751,12 +2714,11 @@ void displayScene(void) {
         if (entered === SECURITY_CONFIG.ownerUnlockCode) {
           isPermissionGranted = true;
           sessionStorage.setItem("sabbir_access_granted", "true");
-          updateSecurityUI();
           renderIdentityDocs();
           closeModal();
-          showToast("Access granted! You can now download or capture.");
+          showToast("Permission granted! Download is now allowed.");
         } else {
-          showToast("Invalid approval code. Please request permission first.");
+          showToast("Invalid approval code.");
         }
       });
     }
@@ -2888,7 +2850,8 @@ void displayScene(void) {
       return PORTFOLIO.socials.map((s) => `
         <a
           href="${s.url}"
-          ${s.url.startsWith("http") ? 'target="_blank" rel="noopener noreferrer"' : ""}
+          target="_blank"
+          rel="noopener noreferrer"
           class="social-icon-btn"
           title="${s.name}"
           aria-label="${s.name}"
@@ -2961,7 +2924,7 @@ void displayScene(void) {
       `);
     };
 
-    /* Identity Docs: View & Permission-Gated Download (No Visitor Upload) */
+    /* Identity Docs: View & Permission-Gated Download */
     function renderIdentityDocs() {
       document.getElementById("identity-docs-grid").innerHTML = PORTFOLIO.identityDocs.map((doc, idx) => {
         const canDownload = !doc.isPassport && isPermissionGranted;
@@ -2992,7 +2955,7 @@ void displayScene(void) {
                 </a>
               ` : `
                 <button type="button" class="btn btn-air btn-sm" onclick="openPermissionModal('NID Card Download')">
-                  <i class="fas fa-lock"></i> Request Download
+                  <i class="fas fa-lock"></i> Download NID PDF
                 </button>
               `}
             </div>
@@ -3023,7 +2986,7 @@ void displayScene(void) {
         <div class="modal-body modal-caption">
           <span>${escapeHtml(doc.title)} ${restrictDoc ? "• View Only (Permission Required to Download)" : "• Permitted"}</span>
           ${restrictDoc
-            ? `<button type="button" class="btn btn-air btn-sm" onclick="openPermissionModal('${escapeHtml(doc.title)}')"><i class="fas fa-lock"></i> Request Permission</button>`
+            ? `<button type="button" class="btn btn-air btn-sm" onclick="openPermissionModal('${escapeHtml(doc.title)} Download')"><i class="fas fa-lock"></i> Download</button>`
             : `<a href="${doc.fileUrl}" download="${escapeHtml(doc.fileName)}" class="btn btn-air btn-sm"><i class="fas fa-download"></i> Download</a>`
           }
         </div>
@@ -3107,7 +3070,7 @@ void displayScene(void) {
     }
     runTyped();
 
-    /* Personal & Education (No Visitor Upload Buttons) */
+    /* Personal & Education */
     document.getElementById("personal-info-grid").innerHTML = PORTFOLIO.personalInfo.map((item) => `
       <div class="info-box anim-item">
         <i class="${item.icon}"></i>
@@ -3148,7 +3111,7 @@ void displayScene(void) {
     }
     renderEducation();
 
-    /* Activities: Scout & Sports (No Visitor Upload Buttons) */
+    /* Activities: Scout & Sports */
     const partTabs = document.querySelectorAll("#activity-part-tabs .tab-pill");
     const scoutPart = document.getElementById("scout-part");
     const sportsPart = document.getElementById("sports-part");
@@ -3278,7 +3241,7 @@ void displayScene(void) {
     }
     renderSportsGallery();
 
-    /* Tour & Travels (No Visitor Upload Buttons) */
+    /* Tour & Travels */
     const tourPlacesGrid = document.getElementById("tour-places-grid");
     const tourRegionTabs = document.querySelectorAll("#tour-region-tabs .sub-pill");
     let currentTourRegion = "all";
@@ -3337,7 +3300,7 @@ void displayScene(void) {
     }
     renderTourGallery();
 
-    /* International Event (No Visitor Upload Buttons) */
+    /* International Event */
     function renderInternationalEvent() {
       const intl = PORTFOLIO.internationalEvent;
       document.getElementById("international-box").innerHTML = `
@@ -3433,13 +3396,13 @@ void displayScene(void) {
           <span>CV_Sabbir_Ahommed.pdf</span>
           ${isPermissionGranted
             ? `<a href="${CV_FILE_URL}" download="CV_Sabbir_Ahommed.pdf" target="_blank" rel="noopener" class="btn btn-air btn-sm"><i class="fas fa-download"></i> Download CV</a>`
-            : `<button type="button" class="btn btn-air btn-sm" onclick="openPermissionModal('CV Download')"><i class="fas fa-lock"></i> Request Permission to Download</button>`
+            : `<button type="button" class="btn btn-air btn-sm" onclick="openPermissionModal('CV Download')"><i class="fas fa-lock"></i> Download CV</button>`
           }
         </div>
       `);
     });
 
-    /* Contact Info & Simple Message Form */
+    /* Contact Info & Gmail Message Form */
     document.getElementById("contact-info-stack").innerHTML = PORTFOLIO.contactItems.map((item) => `
       <div class="c-card anim-item">
         <div class="c-card-left">
@@ -3449,7 +3412,7 @@ void displayScene(void) {
             ${item.lines
               ? `<div class="designation-lines">${item.lines.map((line) => `<span>${escapeHtml(line)}</span>`).join("")}</div>`
               : item.url
-                ? `<a href="${item.url}" ${item.url.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}>${escapeHtml(item.value)}</a>`
+                ? `<a href="${item.url}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.value)}</a>`
                 : `<strong>${escapeHtml(item.value)}</strong>`
             }
           </div>
@@ -3474,10 +3437,10 @@ void displayScene(void) {
       const name = document.getElementById("sender-name").value.trim();
       const mail = document.getElementById("sender-mail").value.trim();
       const text = document.getElementById("sender-text").value.trim();
-      const subject = encodeURIComponent(`Message from ${name}`);
-      const body = encodeURIComponent(`Name: ${name}\nMail: ${mail}\n\n${text}`);
-      window.location.href = `mailto:sabbirahommed91@gmail.com?subject=${subject}&body=${body}`;
-      showToast("Opening mail app...");
+      const subject = `Message from ${name}`;
+      const body = `Name: ${name}\nMail: ${mail}\n\n${text}`;
+      window.open(getGmailComposeUrl(SECURITY_CONFIG.ownerEmail, subject, body), "_blank", "noopener,noreferrer");
+      showToast("Opening Gmail compose...");
     });
 
     document.getElementById("footer-year").textContent = new Date().getFullYear();
